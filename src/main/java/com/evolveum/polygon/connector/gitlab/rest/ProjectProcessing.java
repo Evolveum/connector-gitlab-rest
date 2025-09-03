@@ -15,11 +15,6 @@
  */
 package com.evolveum.polygon.connector.gitlab.rest;
 
-/**
- * @author Lukas Skublik
- *
- */
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -27,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.apache.http.client.utils.URIBuilder;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.identityconnectors.framework.common.exceptions.ConnectorIOException;
 import org.identityconnectors.framework.common.exceptions.InvalidAttributeValueException;
@@ -50,6 +44,10 @@ import org.identityconnectors.framework.common.objects.filter.Filter;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+/**
+ * @author Lukas Skublik
+ *
+ */
 public class ProjectProcessing extends GroupOrProjectProcessing {
 
 	private static final String ATTR_DEFAULT_BRANCH = "default_branch";
@@ -97,9 +95,10 @@ public class ProjectProcessing extends GroupOrProjectProcessing {
 	private static final String ATTR_OWNER_WEB_URL = "owner.web_url";
 
 	private static final String ATTR_SHARED_WITH_GROUPS_ID_MAX_GUEST = "shared_with_groups_max_guest";
+	private static final String ATTR_SHARED_WITH_GROUPS_ID_MAX_PLANNER = "shared_with_groups_max_planner";
 	private static final String ATTR_SHARED_WITH_GROUPS_ID_MAX_REPORTER = "shared_with_groups_reporter";
 	private static final String ATTR_SHARED_WITH_GROUPS_ID_MAX_DEVELOPER = "shared_with_groups_max_developer";
-	private static final String ATTR_SHARED_WITH_GROUPS_ID_MAX_MASTER = "shared_with_groups_max_master";
+	private static final String ATTR_SHARED_WITH_GROUPS_ID_MAX_MAINTAINER = "shared_with_groups_max_maintainer";
 	private static final String ATTR_SHARED_WITH_GROUPS_WITH_NAME = "shared_with_groups.name-access_level";
 
 	private static final String ATTR_GROUP_ID = "group_id";
@@ -351,11 +350,6 @@ public class ProjectProcessing extends GroupOrProjectProcessing {
 				.setReadable(true);
 		projectObjClassBuilder.addAttributeInfo(attrSharedWithGroupsBuilder.build());
 
-		AttributeInfoBuilder attrMembersBuilder = new AttributeInfoBuilder(ATTR_MEMBERS_WITH_NAME);
-		attrMembersBuilder.setType(String.class).setMultiValued(true).setCreateable(false).setUpdateable(false)
-				.setReadable(true);
-		projectObjClassBuilder.addAttributeInfo(attrMembersBuilder.build());
-
 		AttributeInfoBuilder attrSharedWithGroupsWithNameBuilder = new AttributeInfoBuilder(
 				ATTR_SHARED_WITH_GROUPS_WITH_NAME);
 		attrSharedWithGroupsWithNameBuilder.setType(String.class).setMultiValued(true).setCreateable(false)
@@ -368,31 +362,17 @@ public class ProjectProcessing extends GroupOrProjectProcessing {
 				.setReadable(true).setReturnedByDefault(true);
 		projectObjClassBuilder.addAttributeInfo(attrTagListBuilder.build());
 
-		AttributeInfoBuilder attrGuestMembersBuilder = new AttributeInfoBuilder(ATTR_GUEST_MEMBERS);
-		attrGuestMembersBuilder.setType(String.class).setMultiValued(true).setCreateable(true).setUpdateable(true)
-				.setReadable(true);
-		projectObjClassBuilder.addAttributeInfo(attrGuestMembersBuilder.build());
-
-		AttributeInfoBuilder attrReporterMembersBuilder = new AttributeInfoBuilder(ATTR_REPORTER_MEMBERS);
-		attrReporterMembersBuilder.setType(String.class).setMultiValued(true).setCreateable(true).setUpdateable(true)
-				.setReadable(true);
-		projectObjClassBuilder.addAttributeInfo(attrReporterMembersBuilder.build());
-
-		AttributeInfoBuilder attrDeveloperMembersBuilder = new AttributeInfoBuilder(ATTR_DEVELOPER_MEMBERS);
-		attrDeveloperMembersBuilder.setType(String.class).setMultiValued(true).setCreateable(true).setUpdateable(true)
-				.setReadable(true);
-		projectObjClassBuilder.addAttributeInfo(attrDeveloperMembersBuilder.build());
-
-		AttributeInfoBuilder attrMasterMembersBuilder = new AttributeInfoBuilder(ATTR_MASTER_MEMBERS);
-		attrMasterMembersBuilder.setType(String.class).setMultiValued(true).setCreateable(true).setUpdateable(true)
-				.setReadable(true);
-		projectObjClassBuilder.addAttributeInfo(attrMasterMembersBuilder.build());
-
 		AttributeInfoBuilder attrSharedWithGroupsMaxGuestBuilder = new AttributeInfoBuilder(
 				ATTR_SHARED_WITH_GROUPS_ID_MAX_GUEST);
 		attrSharedWithGroupsMaxGuestBuilder.setType(String.class).setMultiValued(true).setCreateable(true)
 				.setUpdateable(true).setReadable(true);
 		projectObjClassBuilder.addAttributeInfo(attrSharedWithGroupsMaxGuestBuilder.build());
+
+		AttributeInfoBuilder attrSharedWithGroupsMaxPlannerBuilder = new AttributeInfoBuilder(
+				ATTR_SHARED_WITH_GROUPS_ID_MAX_PLANNER);
+		attrSharedWithGroupsMaxPlannerBuilder.setType(String.class).setMultiValued(true).setCreateable(true)
+				.setUpdateable(true).setReadable(true);
+		projectObjClassBuilder.addAttributeInfo(attrSharedWithGroupsMaxPlannerBuilder.build());
 
 		AttributeInfoBuilder attrSharedWithGroupsMaxReporterBuilder = new AttributeInfoBuilder(
 				ATTR_SHARED_WITH_GROUPS_ID_MAX_REPORTER);
@@ -406,11 +386,11 @@ public class ProjectProcessing extends GroupOrProjectProcessing {
 				.setUpdateable(true).setReadable(true);
 		projectObjClassBuilder.addAttributeInfo(attrSharedWithGroupsMaxDeveloperBuilder.build());
 
-		AttributeInfoBuilder attrSharedWithGroupsMaxMasterBuilder = new AttributeInfoBuilder(
-				ATTR_SHARED_WITH_GROUPS_ID_MAX_MASTER);
-		attrSharedWithGroupsMaxMasterBuilder.setType(String.class).setMultiValued(true).setCreateable(true)
+		AttributeInfoBuilder attrSharedWithGroupsMaxMaintainerBuilder = new AttributeInfoBuilder(
+				ATTR_SHARED_WITH_GROUPS_ID_MAX_MAINTAINER);
+		attrSharedWithGroupsMaxMaintainerBuilder.setType(String.class).setMultiValued(true).setCreateable(true)
 				.setUpdateable(true).setReadable(true);
-		projectObjClassBuilder.addAttributeInfo(attrSharedWithGroupsMaxMasterBuilder.build());
+		projectObjClassBuilder.addAttributeInfo(attrSharedWithGroupsMaxMaintainerBuilder.build());
 
 		schemaBuilder.defineObjectClass(projectObjClassBuilder.build());
 	}
@@ -545,7 +525,7 @@ public class ProjectProcessing extends GroupOrProjectProcessing {
 				StringBuilder sbPath = new StringBuilder();
 				sbPath.append(PROJECTS).append("/").append(uid.getUidValue());
 				JSONObject project = (JSONObject) executeGetRequest(sbPath.toString(), null, options, false);
-				processingObjectFromGET(project, handler, sbPath.toString());
+				processingObjectFromGET(project, handler);
 
 			} else if (((EqualsFilter) query).getAttribute().getName().equals(ATTR_VISIBILITY)) {
 				List<Object> allValues = ((EqualsFilter) query).getAttribute().getValue();
@@ -587,98 +567,16 @@ public class ProjectProcessing extends GroupOrProjectProcessing {
 				throw new InvalidAttributeValueException(sb.toString());
 			}
 		} else if (query instanceof ContainsAllValuesFilter) {
-			if (((ContainsAllValuesFilter) query).getAttribute().getName().equals(ATTR_GUEST_MEMBERS)
-					|| ((ContainsAllValuesFilter) query).getAttribute().getName().equals(ATTR_REPORTER_MEMBERS)
-					|| ((ContainsAllValuesFilter) query).getAttribute().getName().equals(ATTR_DEVELOPER_MEMBERS)
-					|| ((ContainsAllValuesFilter) query).getAttribute().getName().equals(ATTR_MASTER_MEMBERS)) {
-
-				List<Object> allValues = ((ContainsAllValuesFilter) query).getAttribute().getValue();
-				if (allValues == null) {
-					StringBuilder sb = new StringBuilder();
-					sb.append("Searched attribute: ").append(((ContainsFilter) query).getAttribute().getName())
-							.append(" do not have value for query: ").append(query);
-					LOGGER.error(sb.toString());
-					throw new InvalidAttributeValueException(sb.toString());
-				}
-
-				for (Object value : allValues) {
-					if (value == null) {
-						invalidAttributeValue(((ContainsAllValuesFilter) query).getAttribute().getName(), query);
-					}
-				}
-				// Implemented the use of the "/memberships" route to optimize the query of the
-				// accesses of each user
-
-				String REGEX = "[\\[\\]]";
-				String uid = (((ContainsAllValuesFilter) query).getAttribute().getValue()).toString();
-
-				uid = uid.replaceAll(REGEX, "");
-
-				StringBuilder sbPath = new StringBuilder();
-				sbPath.append(USERS).append("/").append(uid).append("/").append(USERS_MEMBERSHIPS_URL);
-				String TYPE_MEMBERSHIPS_GROUP = "Project";
-				Map<Integer, Integer> projectByAccess = new HashMap<Integer, Integer>();
-
-				JSONArray projectWithMPMembers = new JSONArray();
-
-				Integer countOfSameMember = 0;
-
-				UserProcessing userProcessing = new UserProcessing(configuration, httpclient);
-				projectByAccess = userProcessing.getUserAccess(sbPath.toString(), TYPE_MEMBERSHIPS_GROUP);
-
-				Iterator<Integer> it = projectByAccess.keySet().iterator();
-
-				JSONObject project = new JSONObject();
-
-				while (it.hasNext()) {
-					Object projectID = it.next();
-
-					StringBuilder sbProjectPath = new StringBuilder();
-					sbProjectPath.append(PROJECTS).append("/").append(projectID);
-
-					URIBuilder uribuilderMember = createRequestForMembers(sbProjectPath.toString());
-					Map<Integer, List<String>> mapMembersProjects = getMembers(uribuilderMember);
-
-					List<String> membersProject = null;
-					if (((ContainsAllValuesFilter) query).getAttribute().getName().equals(ATTR_GUEST_MEMBERS)) {
-						membersProject = mapMembersProjects.get(10);
-					}
-					if (((ContainsAllValuesFilter) query).getAttribute().getName().equals(ATTR_REPORTER_MEMBERS)) {
-						membersProject = mapMembersProjects.get(20);
-					}
-					if (((ContainsAllValuesFilter) query).getAttribute().getName().equals(ATTR_DEVELOPER_MEMBERS)) {
-						membersProject = mapMembersProjects.get(30);
-					}
-					if (((ContainsAllValuesFilter) query).getAttribute().getName().equals(ATTR_MASTER_MEMBERS)) {
-						membersProject = mapMembersProjects.get(40);
-					}
-					if (membersProject != null) {
-						for (Object MPProjectMember : allValues) {
-
-							for (String projectMember : membersProject) {
-								if (projectMember.equals((String) MPProjectMember)) {
-									countOfSameMember++;
-									break;
-								}
-							}
-						}
-						if (countOfSameMember == allValues.size()) {
-							project = findProjectByID(projectID.toString(), options);
-							projectWithMPMembers.put(project);
-						}
-					}
-				}
-				LOGGER.info("projectWithMPMembers -  members: {0}", projectWithMPMembers);
-				processingObjectFromGET(projectWithMPMembers, handler);
-
-			} else if (((ContainsAllValuesFilter) query).getAttribute().getName()
+			if (((ContainsAllValuesFilter) query).getAttribute().getName()
 					.equals(ATTR_SHARED_WITH_GROUPS_ID_MAX_GUEST)
+					|| ((ContainsAllValuesFilter) query).getAttribute().getName()
+							.equals(ATTR_SHARED_WITH_GROUPS_ID_MAX_PLANNER)
 					|| ((ContainsAllValuesFilter) query).getAttribute().getName()
 							.equals(ATTR_SHARED_WITH_GROUPS_ID_MAX_REPORTER)
 					|| ((ContainsAllValuesFilter) query).getAttribute().getName()
 							.equals(ATTR_SHARED_WITH_GROUPS_ID_MAX_DEVELOPER)
 					|| ((ContainsAllValuesFilter) query).getAttribute().getName()
-							.equals(ATTR_SHARED_WITH_GROUPS_ID_MAX_MASTER)) {
+							.equals(ATTR_SHARED_WITH_GROUPS_ID_MAX_MAINTAINER)) {
 
 				List<Object> allValues = ((ContainsAllValuesFilter) query).getAttribute().getValue();
 				if (allValues == null) {
@@ -762,25 +660,13 @@ public class ProjectProcessing extends GroupOrProjectProcessing {
 		}
 	}
 
-	private JSONObject findProjectByID(String projectID, OperationOptions options) {
-		Map<String, String> parameters = new HashMap<>();
-		parameters.put("with_custom_attributes", "no");
-		StringBuilder sbPath = new StringBuilder();
-
-		sbPath.append(PROJECTS).append("/").append(projectID);
-		JSONObject project = (JSONObject) executeGetRequest(sbPath.toString(), parameters, options, false);
-		if (project.getInt(UID) == Integer.parseInt(projectID)) {
-			return project;
-		}
-		return null;
-	}
-
 	private void addAttributeForSharedProjects(JSONObject object, ConnectorObjectBuilder builder) {
 
 		List<String> guestSharedWithGroup = new ArrayList<>();
+		List<String> plannerSharedWithGroup = new ArrayList<>();
 		List<String> reporterSharedWithGroup = new ArrayList<>();
 		List<String> developerSharedWithGroup = new ArrayList<>();
-		List<String> masterSharedWithGroup = new ArrayList<>();
+		List<String> maintainerSharedWithGroup = new ArrayList<>();
 		List<String> sharedWithGroupWithName = new ArrayList<>();
 
 		if (object.has(ATTR_SHARED_WITH_GROUPS)) {
@@ -799,6 +685,9 @@ public class ProjectProcessing extends GroupOrProjectProcessing {
 							if (access_level == 10) {
 								guestSharedWithGroup.add(groupId);
 							}
+							if (access_level == 15) {
+								plannerSharedWithGroup.add(groupId);
+							}
 							if (access_level == 20) {
 								reporterSharedWithGroup.add(groupId);
 							}
@@ -806,7 +695,7 @@ public class ProjectProcessing extends GroupOrProjectProcessing {
 								developerSharedWithGroup.add(groupId);
 							}
 							if (access_level == 40) {
-								masterSharedWithGroup.add(groupId);
+								maintainerSharedWithGroup.add(groupId);
 							}
 							StringBuilder sb = new StringBuilder();
 							sb.append(groupFullPath).append(":").append(access_level);
@@ -817,6 +706,9 @@ public class ProjectProcessing extends GroupOrProjectProcessing {
 					if (!guestSharedWithGroup.isEmpty()) {
 						builder.addAttribute(ATTR_SHARED_WITH_GROUPS_ID_MAX_GUEST, guestSharedWithGroup.toArray());
 					}
+					if (!plannerSharedWithGroup.isEmpty()) {
+						builder.addAttribute(ATTR_SHARED_WITH_GROUPS_ID_MAX_PLANNER, plannerSharedWithGroup.toArray());
+					}
 					if (!reporterSharedWithGroup.isEmpty()) {
 						builder.addAttribute(ATTR_SHARED_WITH_GROUPS_ID_MAX_REPORTER,
 								reporterSharedWithGroup.toArray());
@@ -825,8 +717,8 @@ public class ProjectProcessing extends GroupOrProjectProcessing {
 						builder.addAttribute(ATTR_SHARED_WITH_GROUPS_ID_MAX_DEVELOPER,
 								developerSharedWithGroup.toArray());
 					}
-					if (!masterSharedWithGroup.isEmpty()) {
-						builder.addAttribute(ATTR_SHARED_WITH_GROUPS_ID_MAX_MASTER, masterSharedWithGroup.toArray());
+					if (!maintainerSharedWithGroup.isEmpty()) {
+						builder.addAttribute(ATTR_SHARED_WITH_GROUPS_ID_MAX_MAINTAINER, maintainerSharedWithGroup.toArray());
 					}
 					if (!sharedWithGroupWithName.isEmpty()) {
 						builder.addAttribute(ATTR_SHARED_WITH_GROUPS_WITH_NAME, sharedWithGroupWithName.toArray());
@@ -836,13 +728,11 @@ public class ProjectProcessing extends GroupOrProjectProcessing {
 		}
 	}
 
-	private void processingObjectFromGET(JSONObject project, ResultsHandler handler, String sbPath) {
+	private void processingObjectFromGET(JSONObject project, ResultsHandler handler) {
 		byte[] avaratPhoto = getAvatarPhoto(project, ATTR_AVATAR_URL, ATTR_AVATAR);
 		ConnectorObjectBuilder builder = convertProjectJSONObjectToConnectorObject(project, avaratPhoto);
 		addAttributeForSharedProjects(project, builder);
-		addAttributeForMembers(builder, handler, sbPath);
 		ConnectorObject connectorObject = builder.build();
-		LOGGER.info("addAtributeMembers, connectorObject: {0}", connectorObject.toString());
 		handler.handle(connectorObject);
 	}
 
@@ -852,16 +742,17 @@ public class ProjectProcessing extends GroupOrProjectProcessing {
 			project = projects.getJSONObject(i);
 			StringBuilder sbPath = new StringBuilder();
 			sbPath.append(PROJECTS).append("/").append(project.get(UID));
-			processingObjectFromGET(project, handler, sbPath.toString());
+			processingObjectFromGET(project, handler);
 		}
 	}
 
 	public void updateDeltaMultiValues(Uid uid, Set<AttributeDelta> attributesDelta, OperationOptions options) {
-		updateDeltaMultiValuesForGroupOrProject(uid, attributesDelta, options, PROJECTS);
 		for (AttributeDelta attrDelta : attributesDelta) {
-
 			if (ATTR_SHARED_WITH_GROUPS_ID_MAX_GUEST.equals(attrDelta.getName())) {
 				createOrDeleteSharingWithGroup(uid, attrDelta, 10);
+			}
+			if (ATTR_SHARED_WITH_GROUPS_ID_MAX_PLANNER.equals(attrDelta.getName())) {
+				createOrDeleteSharingWithGroup(uid, attrDelta, 15);
 			}
 			if (ATTR_SHARED_WITH_GROUPS_ID_MAX_REPORTER.equals(attrDelta.getName())) {
 				createOrDeleteSharingWithGroup(uid, attrDelta, 20);
@@ -869,7 +760,7 @@ public class ProjectProcessing extends GroupOrProjectProcessing {
 			if (ATTR_SHARED_WITH_GROUPS_ID_MAX_DEVELOPER.equals(attrDelta.getName())) {
 				createOrDeleteSharingWithGroup(uid, attrDelta, 30);
 			}
-			if (ATTR_SHARED_WITH_GROUPS_ID_MAX_MASTER.equals(attrDelta.getName())) {
+			if (ATTR_SHARED_WITH_GROUPS_ID_MAX_MAINTAINER.equals(attrDelta.getName())) {
 				createOrDeleteSharingWithGroup(uid, attrDelta, 40);
 			}
 			if (ATTR_TAG_LIST.equals(attrDelta.getName())) {
